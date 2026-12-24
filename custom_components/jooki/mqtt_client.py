@@ -458,10 +458,11 @@ class JookiMqttClient(JookiDevice):
             return
 
         parsed: dict | None = None
-        if event == "position":
-            try:
-                parsed = json.loads(payload)
-            except (json.JSONDecodeError, UnicodeDecodeError):
+        try:
+            parsed = json.loads(payload)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            # Only a position needs its payload.
+            if event == "position":
                 _LOGGER.warning(
                     "Invalid audio position payload: %s", payload[:200]
                 )

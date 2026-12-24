@@ -14,6 +14,9 @@ from dataclasses import dataclass, field
 # config, playback, and nowPlaying replace one at a time.
 _AUDIO_KEY = "audio"
 
+# Stream ``id`` of system sounds in ``/j/audio/input/*`` payloads. Music is 7.
+_SYSTEM_SOUND_STREAM = 3
+
 
 def _as_dict(value: object) -> dict:
     """Return a JSON object.
@@ -434,8 +437,12 @@ class JookiState:
         ``playing``, ``paused``, ``stopped``, and ``ended`` update raw
         playback, rebuild audio and the facade only, and return
         ``"transport"``. ``ended`` clears ``position_ms``. Invalid payloads
-        return None.
+        return None, and so does any event of the system sound stream: a
+        chime is not the music. A payload without an ``id`` is accepted.
         """
+        if isinstance(payload, dict) and payload.get("id") == _SYSTEM_SOUND_STREAM:
+            return None
+
         if event == "position":
             if not isinstance(payload, dict) or "pos" not in payload:
                 return None
